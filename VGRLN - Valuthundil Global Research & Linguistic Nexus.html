@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VGRLN | Valuthundil Global Research & Linguistic Nexus</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#070b14',
+            slatecard: '#0f172a',
+            slateborder: '#1e293b',
+            cyanaccent: '#38bdf8',
+            emeraldaccent: '#10b981',
+            violetaccent: '#a78bfa',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      background-color: #070b14;
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid #1e293b;
+      border-radius: 1rem;
+      transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .glass-card:hover {
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+    .glow-cyan { box-shadow: 0 0 24px rgba(56, 189, 248, 0.14); }
+    .glow-emerald { box-shadow: 0 0 24px rgba(16, 185, 129, 0.14); }
+    .glow-violet { box-shadow: 0 0 24px rgba(167, 139, 250, 0.14); }
+    .tab-btn {
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+    .section-panel {
+      display: none;
+      animation: fadeIn 0.32s ease;
+    }
+    .section-panel.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+    .pulse-dot { animation: pulseDot 2s infinite ease-in-out; }
+    .bg-grid {
+      background-image:
+        linear-gradient(to right, rgba(30, 41, 59, 0.28) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.28) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #070b14; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+    /* Range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #1e293b;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #38bdf8;
+      cursor: pointer;
+      border: 2px solid #070b14;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+    }
+    canvas { display: block; width: 100%; }
+  </style>
+</head>
+<body class="bg-grid min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 border-b border-slateborder bg-obsidian/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyanaccent/25 via-violetaccent/20 to-emeraldaccent/25 border border-cyanaccent/40 flex items-center justify-center shrink-0 glow-cyan">
+          <svg class="w-5 h-5 text-cyanaccent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M12 2a10 10 0 0 1 10 10"></path>
+            <path d="M12 22a10 10 0 0 1-10-10"></path>
+            <path d="M2 12h3M19 12h3M12 2v3M12 19v3"></path>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="text-sm sm:text-base font-bold tracking-tight text-white truncate">VGRLN <span class="text-cyanaccent font-mono text-xs ml-1 hidden sm:inline">NEXUS v2.6</span></div>
+          <div class="text-[11px] text-slate-400 truncate">Melila, Kunnicode, West Kollam, Kerala</div>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden lg:flex items-center gap-1.5" aria-label="Main navigation">
+        <button class="tab-btn active px-3.5 py-2 rounded-xl border border-transparent text-xs font-medium text-slate-300 hover:text-white" data-tab="research">Research & Hire Me</button>
+        <button class="tab-btn px-3.5 py-2 rounded-xl border border-transparent text-xs font-medium text-slate-300 hover:text-white" data-tab="english">English Academy</button>
+        <button class="tab-btn px-3.5 py-2 rounded-xl border border-transparent text-xs font-medium text-slate-300 hover:text-white" data-tab="telemetry">Satellite Telemetry</button>
+        <button class="tab-btn px-3.5 py-2 rounded-xl border border-transparent text-xs font-medium text-slate-300 hover:text-white" data-tab="network">Global Network</button>
+        <button class="tab-btn px-3.5 py-2 rounded-xl border border-transparent text-xs font-medium text-slate-300 hover:text-white" data-tab="reels">Reels Revenue Studio</button>
+      </nav>
+
+      <!-- Live Status Badge + Mobile Menu Button -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emeraldaccent/10 border border-emeraldaccent/30 text-[11px] font-mono text-emeraldaccent">
+          <span class="w-2 h-2 rounded-full bg-emeraldaccent pulse-dot"></span>
+          <span id="header-status-text">LINK ACTIVE</span>
+        </div>
+        <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-xl border border-slateborder bg-slatecard text-slate-300 hover:text-white" aria-label="Toggle Menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-nav" class="hidden lg:hidden border-t border-slateborder bg-obsidian/95 px-4 py-3 space-y-1.5">
+      <button class="tab-btn active w-full text-left px-4 py-2.5 rounded-xl border border-transparent text-sm font-medium text-slate-300" data-tab="research">1. Research Hub & Hire Me</button>
+      <button class="tab-btn w-full text-left px-4 py-2.5 rounded-xl border border-transparent text-sm font-medium text-slate-300" data-tab="english">2. English Development Academy</button>
+      <button class="tab-btn w-full text-left px-4 py-2.5 rounded-xl border border-transparent text-sm font-medium text-slate-300" data-tab="telemetry">3. Live Satellite & Signal Telemetry</button>
+      <button class="tab-btn w-full text-left px-4 py-2.5 rounded-xl border border-transparent text-sm font-medium text-slate-300" data-tab="network">4. Global Universities Network</button>
+      <button class="tab-btn w-full text-left px-4 py-2.5 rounded-xl border border-transparent text-sm font-medium text-slate-300" data-tab="reels">5. Instagram Reels Revenue Studio</button>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+    <!-- =========================================================
+         SECTION 1: RESEARCH HUB & HIRE ME PORTAL
+         ========================================================= -->
+    <section id="tab-research" class="section-panel active space-y-8">
+      <!-- Executive Hero -->
+      <div class="glass-card p-6 sm:p-8 lg:p-10 glow-cyan relative overflow-hidden">
+        <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-cyanaccent/10 blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-violetaccent/10 blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-8 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyanaccent/10 border border-cyanaccent/30 text-cyanaccent text-xs font-mono">
+              <span>VALUTHUNDIL GLOBAL RESEARCH & LINGUISTIC NEXUS</span>
+            </div>
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight">
+              Shijo George <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyanaccent via-violetaccent to-emeraldaccent">Valuthundil</span>
+            </h1>
+            <p class="text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
+              Independent Researcher, English Language Educator, Academic Facilitator, Poet, and Career Counsellor. Bridging cognitive science, literary hermeneutics, global satellite telemetry, and high-impact English pedagogy from Melila, Kerala to the world.
+            </p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <span class="px-3 py-1 rounded-lg bg-slate-800/80 border border-slateborder text-xs font-mono text-slate-200">MA</span>
+              <span class="px-3 py-1 rounded-lg bg-slate-800/80 border border-slateborder text-xs font-mono text-slate-200">B.Ed</span>
+              <span class="px-3 py-1 rounded-lg bg-slate-800/80 border border-slateborder text-xs font-mono text-slate-200">PGDT</span>
+              <span class="px-3 py-1 rounded-lg bg-slate-800/80 border border-slateborder text-xs font-mono text-cyanaccent">TEFL / ESL</span>
+              <span class="px-3 py-1 rounded-lg bg-slate-800/80 border border-slateborder text-xs font-mono text-emeraldaccent">British Council Certified</span>
+              <span class="px-3 py-1 rounded-lg bg-slate-800/80 border border-slateborder text-xs font-mono text-violetaccent">NCC 'C' Certificate</span>
+            </div>
+            <div class="flex flex-wrap gap-3 pt-3">
+              <a href="#hire-form-card" class="px-5 py-2.5 rounded-xl bg-cyanaccent text-obsidian font-semibold text-sm hover:bg-sky-300 transition shadow-lg shadow-cyanaccent/20">
+                Commission a Research Paper
+              </a>
+              <button onclick="switchTab('english')" class="px-5 py-2.5 rounded-xl border border-slateborder bg-slate-900/70 text-white font-medium text-sm hover:border-cyanaccent/50 transition">
+                Launch English Lab
+              </button>
+              <button onclick="switchTab('telemetry')" class="px-5 py-2.5 rounded-xl border border-slateborder bg-slate-900/70 text-emeraldaccent font-mono text-xs hover:border-emeraldaccent/50 transition">
+                Live ISS Telemetry &rarr;
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Telemetry Summary Card -->
+          <div class="lg:col-span-4 grid grid-cols-2 gap-3">
+            <div class="rounded-xl bg-obsidian/70 border border-slateborder p-4">
+              <div class="text-xs font-mono text-slate-400">PUBLICATIONS</div>
+              <div class="text-2xl font-bold text-white mt-1">7+</div>
+              <div class="text-[11px] text-cyanaccent mt-1">Core Monographs</div>
+            </div>
+            <div class="rounded-xl bg-obsidian/70 border border-slateborder p-4">
+              <div class="text-xs font-mono text-slate-400">GLOBAL NODES</div>
+              <div class="text-2xl font-bold text-white mt-1">11</div>
+              <div class="text-[11px] text-emeraldaccent mt-1">Universities & Orgs</div>
+            </div>
+            <div class="rounded-xl bg-obsidian/70 border border-slateborder p-4">
+              <div class="text-xs font-mono text-slate-400">HQ COORDS</div>
+              <div class="text-sm font-mono font-bold text-white mt-2">9.01°N, 76.78°E</div>
+              <div class="text-[11px] text-violetaccent mt-1">West Kollam, IN</div>
+            </div>
+            <div class="rounded-xl bg-obsidian/70 border border-slateborder p-4">
+              <div class="text-xs font-mono text-slate-400">SAVED BRIEFS</div>
+              <div class="text-2xl font-bold text-white mt-1" id="briefs-count-stat">0</div>
+              <div class="text-[11px] text-slate-400 mt-1">Local Storage</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Featured Publications Showcase -->
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <h2 class="text-xl font-bold text-white">Featured Publications & Working Papers</h2>
+            <p class="text-sm text-slate-400">Interdisciplinary research across cognitive modeling, quantum linguistics, hermeneutics, and literary criticism.</p>
+          </div>
+          <span class="text-xs font-mono text-cyanaccent">VGRLN Archive • 2025–2026</span>
+        </div>
+
+        <div id="publications-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+
+      <!-- Interactive Hire Me for Research Paper Form -->
+      <div id="hire-form-card" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-8 glass-card p-6 sm:p-8 glow-emerald">
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <h2 class="text-xl font-bold text-white">Hire Me for a Research Paper</h2>
+              <p class="text-sm text-slate-400">Configure your academic commissioning brief with live automated fee estimation.</p>
+            </div>
+            <span class="hidden sm:inline-flex px-3 py-1 rounded-full bg-emeraldaccent/10 border border-emeraldaccent/30 text-emeraldaccent text-xs font-mono">OPEN FOR 2026</span>
+          </div>
+
+          <form id="hire-form" class="space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-mono text-slate-300 mb-1.5">YOUR NAME / INSTITUTION</label>
+                <input id="client-name" type="text" required placeholder="e.g., Dr. Ananya Menon / Dept. of English" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-slateborder text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyanaccent" />
+              </div>
+              <div>
+                <label class="block text-xs font-mono text-slate-300 mb-1.5">CONTACT EMAIL</label>
+                <input id="client-email" type="email" required placeholder="researcher@university.edu" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-slateborder text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyanaccent" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-mono text-slate-300 mb-1.5">PAPER TYPE</label>
+                <select id="paper-type" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-slateborder text-sm text-white focus:outline-none focus:border-cyanaccent">
+                  <option value="empirical">Empirical / Interdisciplinary</option>
+                  <option value="litreview">Literature Review</option>
+                  <option value="editing">Thesis / Dissertation Editing</option>
+                  <option value="abstract">Conference Abstract</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-mono text-slate-300 mb-1.5">FORMATTING STANDARD</label>
+                <select id="paper-format" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-slateborder text-sm text-white focus:outline-none focus:border-cyanaccent">
+                  <option value="APA">APA (7th Edition)</option>
+                  <option value="MLA">MLA (9th Edition)</option>
+                  <option value="LaTeX">LaTeX (IEEE / Springer)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <label class="text-xs font-mono text-slate-300">TARGET WORD COUNT</label>
+                <span id="word-count-display" class="text-sm font-mono font-bold text-cyanaccent">3,500 words</span>
+              </div>
+              <input id="word-count-slider" type="range" min="500" max="15000" step="250" value="3500" class="w-full" />
+              <div class="flex justify-between text-[11px] font-mono text-slate-500 mt-1">
+                <span>500w</span>
+                <span>5,000w</span>
+                <span>10,000w</span>
+                <span>15,000w</span>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-mono text-slate-300 mb-1.5">RESEARCH BRIEF / TOPIC NOTES</label>
+              <textarea id="paper-notes" rows="3" placeholder="Outline your research question, target journal, deadline, or methodology..." class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-slateborder text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyanaccent"></textarea>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-3 border-t border-slateborder">
+              <div>
+                <div class="text-xs font-mono text-slate-400">AUTOMATED FEE ESTIMATE</div>
+                <div class="flex items-baseline gap-2.5 mt-0.5">
+                  <span id="fee-inr" class="text-2xl font-bold text-emeraldaccent font-mono">₹12,250</span>
+                  <span id="fee-usd" class="text-sm font-mono text-slate-400">(~$145 USD)</span>
+                </div>
+              </div>
+              <button type="submit" class="px-6 py-3 rounded-xl bg-emeraldaccent text-obsidian font-bold text-sm hover:bg-emerald-400 transition shadow-lg shadow-emeraldaccent/20">
+                Submit Research Brief
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Saved Briefs Sidebar -->
+        <div class="lg:col-span-4 glass-card p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white font-mono">SAVED BRIEFS</h3>
+            <button id="clear-briefs-btn" class="text-[11px] text-slate-400 hover:text-rose-400 transition">Clear All</button>
+          </div>
+          <div id="saved-briefs-list" class="space-y-3 max-h-[380px] overflow-y-auto pr-1">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 2: ENGLISH DEVELOPMENT ACADEMY
+         ========================================================= -->
+    <section id="tab-english" class="section-panel space-y-8">
+      <div class="glass-card p-6 sm:p-8 glow-violet">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-2">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violetaccent/10 border border-violetaccent/30 text-violetaccent text-xs font-mono">
+              TEFL / ESL • BRITISH COUNCIL STANDARDS • CEFR C1–C2
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white">English Development Academy</h2>
+            <p class="text-sm text-slate-300 max-w-2xl">
+              Master academic lexicon, phonetic stress, morphological precision, and spoken fluency with interactive browser-native speech synthesis and recognition labs.
+            </p>
+          </div>
+          <div class="flex gap-2">
+            <button class="cefr-btn px-3 py-1.5 rounded-lg border border-cyanaccent/40 bg-cyanaccent/15 text-cyanaccent text-xs font-mono" data-level="B2">B2 Upper-Int</button>
+            <button class="cefr-btn px-3 py-1.5 rounded-lg border border-slateborder bg-obsidian text-slate-300 text-xs font-mono" data-level="C1">C1 Advanced</button>
+            <button class="cefr-btn px-3 py-1.5 rounded-lg border border-slateborder bg-obsidian text-slate-300 text-xs font-mono" data-level="C2">C2 Mastery</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Daily Academic Lexicon Lab -->
+        <div class="lg:col-span-7 glass-card p-6 space-y-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-lg font-bold text-white">Daily Academic Lexicon & Grammar Lab</h3>
+              <p class="text-xs text-slate-400">Click any card to reveal etymology, phonetic stress, and academic usage.</p>
+            </div>
+            <span class="text-xs font-mono text-violetaccent">TAP TO FLIP</span>
+          </div>
+          <div id="lexicon-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- 3-Question Quick Quiz -->
+        <div class="lg:col-span-5 glass-card p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-white">Academic Proficiency Quiz</h3>
+            <span id="quiz-score-badge" class="px-2.5 py-1 rounded-full bg-slate-800 text-xs font-mono text-cyanaccent">0 / 3</span>
+          </div>
+          <div id="quiz-container" class="space-y-4">
+            <!-- Populated via JS -->
+          </div>
+          <button id="reset-quiz-btn" class="w-full py-2.5 rounded-xl border border-slateborder bg-obsidian text-xs font-mono text-slate-300 hover:border-cyanaccent/50 hover:text-white transition">
+            Reset Quiz
+          </button>
+        </div>
+      </div>
+
+      <!-- Speech & Pronunciation Practice Widget -->
+      <div class="glass-card p-6 sm:p-8 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-bold text-white">Speech & Pronunciation Practice Lab</h3>
+            <p class="text-xs text-slate-400">Uses Web Speech API (<code class="text-cyanaccent">SpeechSynthesis</code> &amp; optional <code class="text-emeraldaccent">SpeechRecognition</code>) for real-time academic prosody training.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-mono text-slate-400">ACCENT:</label>
+            <select id="voice-locale" class="px-3 py-1.5 rounded-lg bg-obsidian border border-slateborder text-xs font-mono text-white">
+              <option value="en-GB">en-GB (British)</option>
+              <option value="en-IN">en-IN (Indian)</option>
+              <option value="en-US">en-US (American)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-obsidian border border-slateborder">
+          <div class="text-[11px] font-mono text-cyanaccent mb-2">ACADEMIC PASSAGE — READ ALOUD</div>
+          <p id="practice-passage" class="text-sm sm:text-base text-slate-200 leading-relaxed">
+            "Epistemic granularity enables scholars to articulate subtle distinctions within high-dimensional cognitive manifolds, transforming tacit intuition into rigorous, peer-reviewed discourse."
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-3">
+          <button id="speak-btn" class="px-5 py-2.5 rounded-xl bg-cyanaccent text-obsidian font-semibold text-sm hover:bg-sky-300 transition flex items-center gap-2">
+            <span>▶ Listen to Passage</span>
+          </button>
+          <button id="stop-speak-btn" class="px-4 py-2.5 rounded-xl border border-slateborder bg-obsidian text-slate-300 text-sm hover:text-white transition">
+            ■ Stop
+          </button>
+          <button id="record-btn" class="px-5 py-2.5 rounded-xl bg-emeraldaccent/20 border border-emeraldaccent/40 text-emeraldaccent font-semibold text-sm hover:bg-emeraldaccent/30 transition flex items-center gap-2">
+            <span id="record-dot" class="w-2 h-2 rounded-full bg-emeraldaccent"></span>
+            <span id="record-label">Start Mic Feedback</span>
+          </button>
+        </div>
+
+        <div id="transcript-box" class="hidden p-4 rounded-xl bg-slate-900/90 border border-emeraldaccent/30">
+          <div class="text-[11px] font-mono text-emeraldaccent mb-1">LIVE TRANSCRIPT & FEEDBACK</div>
+          <p id="transcript-text" class="text-sm text-slate-200 font-mono">Listening...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 3: LIVE SATELLITE & SIGNAL TELEMETRY
+         ========================================================= -->
+    <section id="tab-telemetry" class="section-panel space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-bold text-white">Live Satellite & Signal Telemetry</h2>
+          <p class="text-sm text-slate-400">Real-time orbital feed from <code class="text-cyanaccent">api.wheretheiss.at/v1/satellites/25544</code> with automatic graceful simulation fallback.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button class="sat-mode-btn px-3.5 py-2 rounded-xl border border-cyanaccent/50 bg-cyanaccent/15 text-cyanaccent text-xs font-mono" data-mode="ISS">ISS (25544)</button>
+          <button class="sat-mode-btn px-3.5 py-2 rounded-xl border border-slateborder bg-slatecard text-slate-300 text-xs font-mono" data-mode="EOS05">ISRO EOS-05</button>
+          <button class="sat-mode-btn px-3.5 py-2 rounded-xl border border-slateborder bg-slatecard text-slate-300 text-xs font-mono" data-mode="NVS03">ISRO NVS-03</button>
+          <button class="sat-mode-btn px-3.5 py-2 rounded-xl border border-slateborder bg-slatecard text-slate-300 text-xs font-mono" data-mode="MESH">LEO Mesh</button>
+        </div>
+      </div>
+
+      <!-- Telemetry KPI Readouts -->
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div class="glass-card p-4">
+          <div class="text-[11px] font-mono text-slate-400">LATITUDE</div>
+          <div id="tel-lat" class="text-lg font-mono font-bold text-cyanaccent mt-1">--.--°</div>
+        </div>
+        <div class="glass-card p-4">
+          <div class="text-[11px] font-mono text-slate-400">LONGITUDE</div>
+          <div id="tel-lon" class="text-lg font-mono font-bold text-cyanaccent mt-1">--.--°</div>
+        </div>
+        <div class="glass-card p-4">
+          <div class="text-[11px] font-mono text-slate-400">ALTITUDE</div>
+          <div id="tel-alt" class="text-lg font-mono font-bold text-emeraldaccent mt-1">--- km</div>
+        </div>
+        <div class="glass-card p-4">
+          <div class="text-[11px] font-mono text-slate-400">VELOCITY</div>
+          <div id="tel-vel" class="text-lg font-mono font-bold text-violetaccent mt-1">----- km/h</div>
+        </div>
+        <div class="glass-card p-4">
+          <div class="text-[11px] font-mono text-slate-400">FOOTPRINT</div>
+          <div id="tel-foot" class="text-lg font-mono font-bold text-white mt-1">---- km</div>
+        </div>
+        <div class="glass-card p-4">
+          <div class="text-[11px] font-mono text-slate-400">FEED SOURCE</div>
+          <div id="tel-source" class="text-xs font-mono font-bold text-emeraldaccent mt-2">CONNECTING...</div>
+        </div>
+      </div>
+
+      <!-- Radar & Signal Waveform Canvases -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 glass-card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-mono font-bold text-white">ORBITAL SKY-VIEW RADAR</h3>
+            <span id="radar-sat-label" class="text-xs font-mono text-cyanaccent">NORAD 25544</span>
+          </div>
+          <canvas id="radar-canvas" class="rounded-xl bg-obsidian border border-slateborder h-72"></canvas>
+        </div>
+
+        <div class="lg:col-span-7 glass-card p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-mono font-bold text-white">SIGNAL WAVEFORM & BAND TELEMETRY</h3>
+            <span class="text-xs font-mono text-emeraldaccent">LIVE OSCILLOSCOPE</span>
+          </div>
+          <canvas id="signal-canvas" class="rounded-xl bg-obsidian border border-slateborder h-48"></canvas>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+            <div class="p-3 rounded-xl bg-obsidian border border-slateborder">
+              <div class="text-[10px] font-mono text-slate-400">S-BAND (2.2 GHz)</div>
+              <div class="text-sm font-mono font-bold text-cyanaccent mt-1">SNR 18.4 dB</div>
+            </div>
+            <div class="p-3 rounded-xl bg-obsidian border border-slateborder">
+              <div class="text-[10px] font-mono text-slate-400">Ku/Ka-BAND</div>
+              <div class="text-sm font-mono font-bold text-violetaccent mt-1">142.8 Mbps</div>
+            </div>
+            <div class="p-3 rounded-xl bg-obsidian border border-slateborder">
+              <div class="text-[10px] font-mono text-slate-400">LEO MESH</div>
+              <div class="text-sm font-mono font-bold text-emeraldaccent mt-1">RTT 34 ms</div>
+            </div>
+            <div class="p-3 rounded-xl bg-obsidian border border-slateborder">
+              <div class="text-[10px] font-mono text-slate-400">GROUND UPLINK</div>
+              <div class="text-sm font-mono font-bold text-white mt-1">Melila HQ</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 4: GLOBAL UNIVERSITIES & ORGANIZATIONS NETWORK
+         ========================================================= -->
+    <section id="tab-network" class="section-panel space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-bold text-white">Global Universities & Organizations Network</h2>
+          <p class="text-sm text-slate-400">Interactive node map connecting Melila, Kerala (HQ) with academic & space research institutions worldwide.</p>
+        </div>
+        <span class="text-xs font-mono px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300">
+          Note: Partner links are conceptual / simulated indicators
+        </span>
+      </div>
+
+      <!-- World Node Map Canvas -->
+      <div class="glass-card p-5 space-y-3 glow-cyan">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-mono font-bold text-white">GLOBAL SIGNAL TOPOLOGY — MELILA HQ (9.01°N, 76.78°E)</h3>
+          <span id="selected-node-hint" class="text-xs font-mono text-cyanaccent">Click any glowing node for details</span>
+        </div>
+        <canvas id="world-map-canvas" class="rounded-xl bg-obsidian border border-slateborder h-72 sm:h-80 cursor-pointer"></canvas>
+        <div id="node-info-banner" class="hidden p-3.5 rounded-xl bg-obsidian/90 border border-cyanaccent/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div id="node-info-name" class="text-sm font-bold text-white"></div>
+            <div id="node-info-meta" class="text-xs text-slate-400 font-mono"></div>
+          </div>
+          <span id="node-info-badge" class="px-2.5 py-1 rounded-full bg-cyanaccent/15 text-cyanaccent text-[11px] font-mono"></span>
+        </div>
+      </div>
+
+      <!-- Search & Region Filter -->
+      <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <input id="network-search" type="text" placeholder="Search universities, institutes, or focus areas..." class="sm:w-80 px-4 py-2.5 rounded-xl bg-slatecard border border-slateborder text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyanaccent" />
+        <div class="flex flex-wrap gap-1.5" id="region-filters">
+          <button class="region-btn active px-3 py-1.5 rounded-lg bg-cyanaccent/15 border border-cyanaccent/40 text-cyanaccent text-xs font-mono" data-region="All">All</button>
+          <button class="region-btn px-3 py-1.5 rounded-lg bg-slatecard border border-slateborder text-slate-300 text-xs font-mono" data-region="India/ISRO">India/ISRO</button>
+          <button class="region-btn px-3 py-1.5 rounded-lg bg-slatecard border border-slateborder text-slate-300 text-xs font-mono" data-region="Europe">Europe</button>
+          <button class="region-btn px-3 py-1.5 rounded-lg bg-slatecard border border-slateborder text-slate-300 text-xs font-mono" data-region="North America">North America</button>
+          <button class="region-btn px-3 py-1.5 rounded-lg bg-slatecard border border-slateborder text-slate-300 text-xs font-mono" data-region="Asia-Pacific">Asia-Pacific</button>
+        </div>
+      </div>
+
+      <!-- Directory Grid -->
+      <div id="network-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated via JS -->
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 5: INSTAGRAM REELS REVENUE STUDIO
+         ========================================================= -->
+    <section id="tab-reels" class="section-panel space-y-6">
+      <div>
+        <h2 class="text-2xl font-bold text-white">Instagram Reels Revenue Studio</h2>
+        <p class="text-sm text-slate-400">Script generator, hook optimizer, and client conversion revenue projector for English learning, academic research, and poetry reels.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Script & Hook Generator -->
+        <div class="lg:col-span-7 glass-card p-6 space-y-4">
+          <h3 class="text-lg font-bold text-white">Reels Script & Hook Generator</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-mono text-slate-400 mb-1">NICHE</label>
+              <select id="reel-niche" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-slateborder text-xs text-white">
+                <option value="english">English Fluency</option>
+                <option value="research">Academic Research Tips</option>
+                <option value="poetry">Poetry & Hermeneutics</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-mono text-slate-400 mb-1">TONE</label>
+              <select id="reel-tone" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-slateborder text-xs text-white">
+                <option value="authoritative">Authoritative</option>
+                <option value="engaging">Engaging & Crisp</option>
+                <option value="poetic">Poetic & Reflective</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-mono text-slate-400 mb-1">DURATION</label>
+              <select id="reel-duration" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-slateborder text-xs text-white">
+                <option value="30s">30 Seconds</option>
+                <option value="60s">60 Seconds</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button id="generate-reel-btn" class="px-5 py-2.5 rounded-xl bg-violetaccent text-obsidian font-bold text-sm hover:bg-violet-300 transition">
+              Generate Timed Script
+            </button>
+            <button id="copy-reel-btn" class="px-4 py-2.5 rounded-xl border border-slateborder bg-obsidian text-slate-200 text-sm hover:border-cyanaccent/50 transition">
+              Copy Script
+            </button>
+            <button id="save-reel-btn" class="px-4 py-2.5 rounded-xl bg-emeraldaccent/15 border border-emeraldaccent/40 text-emeraldaccent text-sm font-medium hover:bg-emeraldaccent/25 transition">
+              + Save to Queue
+            </button>
+          </div>
+
+          <div class="p-4 rounded-xl bg-obsidian border border-slateborder font-mono text-xs text-slate-200 whitespace-pre-wrap leading-relaxed" id="reel-output">
+            Click "Generate Timed Script" to build a high-retention Reel script tailored to your niche.
+          </div>
+        </div>
+
+        <!-- Monetization & Revenue Projector -->
+        <div class="lg:col-span-5 glass-card p-6 space-y-5 glow-emerald">
+          <h3 class="text-lg font-bold text-white">Monetization & Revenue Projector</h3>
+
+          <div class="space-y-4">
+            <div>
+              <div class="flex justify-between text-xs font-mono mb-1">
+                <span class="text-slate-400">MONTHLY REELS POSTED</span>
+                <span id="val-reels" class="text-cyanaccent font-bold">20</span>
+              </div>
+              <input id="slide-reels" type="range" min="4" max="60" value="20" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-mono mb-1">
+                <span class="text-slate-400">AVG. VIEWS / REEL</span>
+                <span id="val-views" class="text-cyanaccent font-bold">15,000</span>
+              </div>
+              <input id="slide-views" type="range" min="1000" max="100000" step="1000" value="15000" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-mono mb-1">
+                <span class="text-slate-400">CLIENT CONVERSION RATE</span>
+                <span id="val-conv" class="text-emeraldaccent font-bold">0.04%</span>
+              </div>
+              <input id="slide-conv" type="range" min="0.01" max="0.25" step="0.01" value="0.04" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-mono mb-1">
+                <span class="text-slate-400">AVG. TICKET VALUE (INR)</span>
+                <span id="val-ticket" class="text-violetaccent font-bold">₹8,500</span>
+              </div>
+              <input id="slide-ticket" type="range" min="1500" max="35000" step="500" value="8500" class="w-full" />
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slateborder space-y-2.5">
+            <div class="flex justify-between text-xs font-mono">
+              <span class="text-slate-400">Est. Ad / Brand Bonus</span>
+              <span id="rev-bonus" class="text-slate-200">₹9,000</span>
+            </div>
+            <div class="flex justify-between text-xs font-mono">
+              <span class="text-slate-400">Est. Research/English Clients</span>
+              <span id="rev-service" class="text-cyanaccent">₹1,02,000</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-emeraldaccent/10 border border-emeraldaccent/30 flex justify-between items-center">
+              <span class="text-xs font-mono text-emeraldaccent font-bold">TOTAL PROJECTED / MO</span>
+              <div class="text-right">
+                <div id="rev-total-inr" class="text-xl font-mono font-bold text-white">₹1,11,000</div>
+                <div id="rev-total-usd" class="text-[11px] font-mono text-slate-400">~$1,320 USD</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Saved Reels Queue -->
+      <div class="glass-card p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-mono font-bold text-white">SAVED REELS QUEUE (LOCAL STORAGE)</h3>
+          <button id="clear-reels-btn" class="text-xs text-slate-400 hover:text-rose-400 transition">Clear Queue</button>
+        </div>
+        <div id="reels-queue-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slateborder bg-obsidian/90 py-6 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+      <div>&copy; 2026 <strong class="text-white">Valuthundil Global Research &amp; Linguistic Nexus (VGRLN)</strong> • Shijo George Valuthundil</div>
+      <div class="font-mono text-[11px]">Melila, Kunnicode, West Kollam, Kerala, India • Built for Termux &amp; Desktop</div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       JAVASCRIPT APPLICATION LOGIC
+       ========================================================= -->
+  <script>
+    // ---------- Utility: Toast Notifications ----------
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        info: 'border-cyanaccent/40 text-cyanaccent',
+        success: 'border-emeraldaccent/40 text-emeraldaccent',
+        warn: 'border-amber-400/40 text-amber-300',
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl bg-slatecard/95 backdrop-blur border ${colors[type] || colors.info} text-xs font-mono shadow-xl transition-all duration-300`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    // ---------- Tab Navigation ----------
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const sections = document.querySelectorAll('.section-panel');
+    const mobileNav = document.getElementById('mobile-nav');
+
+    function switchTab(tabId) {
+      tabBtns.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabId);
+      });
+      sections.forEach(sec => {
+        sec.classList.toggle('active', sec.id === `tab-${tabId}`);
+      });
+      mobileNav.classList.add('hidden');
+      if (tabId === 'telemetry') {
+        resizeCanvases();
+      }
+      if (tabId === 'network') {
+        resizeCanvases();
+        drawWorldMap();
+      }
+    }
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      mobileNav.classList.toggle('hidden');
+    });
+
+    // ---------- 1. RESEARCH HUB DATA & HIRE FORM ----------
+    const publications = [
+      {
+        title: "Cognitive Dimensionality: Modeling High-Dimensional Neural Manifolds, Epistemic Granularity, and Aesthetic Meaning-Making",
+        tag: "Cognitive Science",
+        year: "2026",
+        color: "text-cyanaccent border-cyanaccent/30 bg-cyanaccent/10"
+      },
+      {
+        title: "The Kinetic Vernacular",
+        tag: "Sociolinguistics",
+        year: "2025",
+        color: "text-emeraldaccent border-emeraldaccent/30 bg-emeraldaccent/10"
+      },
+      {
+        title: "The Hermeneutic Compression",
+        tag: "Hermeneutics",
+        year: "2025",
+        color: "text-violetaccent border-violetaccent/30 bg-violetaccent/10"
+      },
+      {
+        title: "Neuro-Cardiometric Modulation of Affective Resilience",
+        tag: "Neuro-Cardiometry",
+        year: "2026",
+        color: "text-cyanaccent border-cyanaccent/30 bg-cyanaccent/10"
+      },
+      {
+        title: "Quantum Graph Models of Natural Language",
+        tag: "Computational Linguistics",
+        year: "2026",
+        color: "text-emeraldaccent border-emeraldaccent/30 bg-emeraldaccent/10"
+      },
+      {
+        title: "Sub-nigral Grey Dopaminergic Consciousness (SGDC)",
+        tag: "Neurophilosophy",
+        year: "2025",
+        color: "text-violetaccent border-violetaccent/30 bg-violetaccent/10"
+      },
+      {
+        title: "Feminist Criticism in World Literature",
+        tag: "Literary Theory",
+        year: "2024",
+        color: "text-amber-300 border-amber-400/30 bg-amber-400/10"
+      }
+    ];
+
+    const pubGrid = document.getElementById('publications-grid');
+    pubGrid.innerHTML = publications.map(p => `
+      <div class="glass-card p-5 flex flex-col justify-between gap-4">
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2.5 py-0.5 rounded-full border text-[10px] font-mono ${p.color}">${p.tag}</span>
+            <span class="text-[11px] font-mono text-slate-500">${p.year}</span>
+          </div>
+          <h3 class="text-sm font-semibold text-white leading-snug">${p.title}</h3>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-slateborder/70">
+          <span class="text-[11px] font-mono text-slate-400">Shijo George Valuthundil</span>
+          <a href="#hire-form-card" class="text-[11px] font-mono text-cyanaccent hover:underline">Cite / Commission &rarr;</a>
+        </div>
+      </div>
+    `).join('');
+
+    // Fee Estimator
+    const typeRates = { empirical: 3.5, litreview: 2.8, editing: 1.5, abstract: 4.0 };
+    const formatAdd = { APA: 0, MLA: 0, LaTeX: 1500 };
+
+    function updateFee() {
+      const type = document.getElementById('paper-type').value;
+      const fmt = document.getElementById('paper-format').value;
+      const words = parseInt(document.getElementById('word-count-slider').value, 10);
+      document.getElementById('word-count-display').textContent = `${words.toLocaleString()} words`;
+      const inr = Math.round(words * typeRates[type] + formatAdd[fmt]);
+      const usd = Math.round(inr / 84);
+      document.getElementById('fee-inr').textContent = `₹${inr.toLocaleString('en-IN')}`;
+      document.getElementById('fee-usd').textContent = `(~$${usd} USD)`;
+      return { inr, usd, words, type, fmt };
+    }
+
+    ['paper-type', 'paper-format', 'word-count-slider'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateFee);
+    });
+    updateFee();
+
+    // Briefs LocalStorage
+    const BRIEFS_KEY = 'vgrln_research_briefs';
+    function loadBriefs() {
+      const list = JSON.parse(localStorage.getItem(BRIEFS_KEY) || '[]');
+      document.getElementById('briefs-count-stat').textContent = list.length;
+      const container = document.getElementById('saved-briefs-list');
+      if (list.length === 0) {
+        container.innerHTML = `<div class="text-xs text-slate-500 font-mono text-center py-8 border border-dashed border-slateborder rounded-xl">No briefs submitted yet.</div>`;
+        return;
+      }
+      container.innerHTML = list.map(b => `
+        <div class="p-3.5 rounded-xl bg-obsidian border border-slateborder space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-white truncate">${b.name}</span>
+            <span class="text-[11px] font-mono text-emeraldaccent">₹${b.inr.toLocaleString('en-IN')}</span>
+          </div>
+          <div class="text-[11px] font-mono text-cyanaccent">${b.type.toUpperCase()} • ${b.fmt} • ${b.words.toLocaleString()}w</div>
+          <div class="text-[11px] text-slate-400 truncate">${b.email}</div>
+        </div>
+      `).join('');
+    }
+    loadBriefs();
+
+    document.getElementById('hire-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const est = updateFee();
+      const brief = {
+        name: document.getElementById('client-name').value.trim(),
+        email: document.getElementById('client-email').value.trim(),
+        notes: document.getElementById('paper-notes').value.trim(),
+        ...est,
+        date: new Date().toISOString()
+      };
+      const list = JSON.parse(localStorage.getItem(BRIEFS_KEY) || '[]');
+      list.unshift(brief);
+      localStorage.setItem(BRIEFS_KEY, JSON.stringify(list));
+      e.target.reset();
+      updateFee();
+      loadBriefs();
+      showToast('Research brief saved locally! Confirmation logged.', 'success');
+    });
+
+    document.getElementById('clear-briefs-btn').addEventListener('click', () => {
+      localStorage.removeItem(BRIEFS_KEY);
+      loadBriefs();
+      showToast('Saved briefs cleared.', 'warn');
+    });
+
+    // ---------- 2. ENGLISH DEVELOPMENT ACADEMY ----------
+    const lexiconData = [
+      {
+        word: "Epistemic",
+        stress: "/ˌep.ɪˈstiː.mɪk/",
+        etymology: "Greek epistēmē (knowledge)",
+        def: "Relating to knowledge, its validation, or the degree of its epistemic rigor."
+      },
+      {
+        word: "Hermeneutic",
+        stress: "/ˌhɜː.məˈnjuː.tɪk/",
+        etymology: "Greek hermēneuein (to interpret)",
+        def: "Concerning the theory and methodology of textual and literary interpretation."
+      },
+      {
+        word: "Granularity",
+        stress: "/ˌɡræn.jəˈlær.ə.ti/",
+        etymology: "Latin granum (grain)",
+        def: "The scale or level of detail present in a conceptual model or dataset."
+      },
+      {
+        word: "Perspicuous",
+        stress: "/pəˈspɪk.ju.əs/",
+        etymology: "Latin perspicere (see through)",
+        def: "Clearly expressed and easily understood; lucid in academic prose."
+      }
+    ];
+
+    const lexContainer = document.getElementById('lexicon-cards');
+    lexContainer.innerHTML = lexiconData.map((item, idx) => `
+      <div class="lex-card cursor-pointer p-4 rounded-xl bg-obsidian border border-slateborder hover:border-violetaccent/50 transition" data-idx="${idx}">
+        <div class="front">
+          <div class="text-base font-bold text-white">${item.word}</div>
+          <div class="text-xs font-mono text-violetaccent mt-1">${item.stress}</div>
+          <div class="text-[11px] text-slate-500 mt-3">Tap to reveal meaning &amp; etymology</div>
+        </div>
+        <div class="back hidden space-y-1.5">
+          <div class="text-xs font-mono text-emeraldaccent">${item.etymology}</div>
+          <div class="text-xs text-slate-200 leading-relaxed">${item.def}</div>
+        </div>
+      </div>
+    `).join('');
+
+    document.querySelectorAll('.lex-card').forEach(card => {
+      card.addEventListener('click', () => {
+        card.querySelector('.front').classList.toggle('hidden');
+        card.querySelector('.back').classList.toggle('hidden');
+      });
+    });
+
+    document.querySelectorAll('.cefr-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cefr-btn').forEach(b => {
+          b.className = 'cefr-btn px-3 py-1.5 rounded-lg border border-slateborder bg-obsidian text-slate-300 text-xs font-mono';
+        });
+        btn.className = 'cefr-btn px-3 py-1.5 rounded-lg border border-cyanaccent/40 bg-cyanaccent/15 text-cyanaccent text-xs font-mono';
+        showToast(`Active CEFR track set to ${btn.dataset.level}`, 'info');
+      });
+    });
+
+    // Quick Quiz
+    const quizData = [
+      {
+        q: "1. Which word denotes 'relating to the validation of knowledge'?",
+        opts: ["Epistemic", "Acoustic", "Temporal"],
+        ans: 0
+      },
+      {
+        q: "2. Choose the correct academic collocation:",
+        opts: ["Make a research", "Conduct a study", "Do a hypothesis"],
+        ans: 1
+      },
+      {
+        q: "3. 'Hermeneutics' primarily deals with:",
+        opts: ["Fluid mechanics", "Interpretation of texts", "Botanical taxonomy"],
+        ans: 1
+      }
+    ];
+    let quizAnswers = {};
+
+    function renderQuiz() {
+      const box = document.getElementById('quiz-container');
+      box.innerHTML = quizData.map((q, qi) => `
+        <div class="space-y-2">
+          <div class="text-xs font-medium text-slate-200">${q.q}</div>
+          <div class="grid grid-cols-1 gap-1.5">
+            ${q.opts.map((opt, oi) => {
+              let cls = "border-slateborder bg-obsidian text-slate-300 hover:border-cyanaccent/40";
+              if (quizAnswers[qi] !== undefined) {
+                if (oi === q.ans) cls = "border-emeraldaccent/60 bg-emeraldaccent/15 text-emeraldaccent";
+                else if (oi === quizAnswers[qi]) cls = "border-rose-500/60 bg-rose-500/15 text-rose-300";
+              }
+              return `<button class="quiz-opt text-left px-3 py-2 rounded-lg border text-xs transition ${cls}" data-q="${qi}" data-o="${oi}">${opt}</button>`;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.quiz-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qi = parseInt(btn.dataset.q, 10);
+          const oi = parseInt(btn.dataset.o, 10);
+          if (quizAnswers[qi] !== undefined) return;
+          quizAnswers[qi] = oi;
+          renderQuiz();
+        });
+      });
+
+      const score = quizData.reduce((acc, q, qi) => acc + (quizAnswers[qi] === q.ans ? 1 : 0), 0);
+      document.getElementById('quiz-score-badge').textContent = `${score} / ${quizData.length}`;
+    }
+    renderQuiz();
+
+    document.getElementById('reset-quiz-btn').addEventListener('click', () => {
+      quizAnswers = {};
+      renderQuiz();
+    });
+
+    // Speech Synthesis & Recognition
+    document.getElementById('speak-btn').addEventListener('click', () => {
+      if (!('speechSynthesis' in window)) {
+        showToast('SpeechSynthesis not supported in this browser.', 'warn');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const text = document.getElementById('practice-passage').textContent;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = document.getElementById('voice-locale').value;
+      utter.rate = 0.92;
+      window.speechSynthesis.speak(utter);
+      showToast(`Reading aloud in ${utter.lang}...`, 'info');
+    });
+
+    document.getElementById('stop-speak-btn').addEventListener('click', () => {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    });
+
+    const recordBtn = document.getElementById('record-btn');
+    const transcriptBox = document.getElementById('transcript-box');
+    const transcriptText = document.getElementById('transcript-text');
+    let recognition = null;
+
+    recordBtn.addEventListener('click', () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        transcriptBox.classList.remove('hidden');
+        transcriptText.textContent = "SpeechRecognition API unavailable on this browser. Try Chrome on Android/Desktop for live mic feedback.";
+        showToast('Mic recognition unavailable in this browser.', 'warn');
+        return;
+      }
+      if (recognition) {
+        recognition.stop();
+        recognition = null;
+        document.getElementById('record-label').textContent = 'Start Mic Feedback';
+        return;
+      }
+      recognition = new SR();
+      recognition.lang = document.getElementById('voice-locale').value;
+      recognition.interimResults = true;
+      transcriptBox.classList.remove('hidden');
+      transcriptText.textContent = 'Listening... speak the academic passage clearly.';
+      document.getElementById('record-label').textContent = 'Stop Listening';
+
+      recognition.onresult = e => {
+        const res = Array.from(e.results).map(r => r[0].transcript).join('');
+        transcriptText.textContent = res;
+      };
+      recognition.onerror = () => {
+        document.getElementById('record-label').textContent = 'Start Mic Feedback';
+        recognition = null;
+      };
+      recognition.onend = () => {
+        document.getElementById('record-label').textContent = 'Start Mic Feedback';
+        recognition = null;
+      };
+      recognition.start();
+    });
+
+    // ---------- 3. LIVE SATELLITE & SIGNAL TELEMETRY ----------
+    let satMode = 'ISS';
+    let radarAngle = 0;
+    let wavePhase = 0;
+    let currentTel = { lat: 9.01, lon: 76.78, alt: 418.4, vel: 27580, foot: 4490, source: 'SIMULATED' };
+
+    document.querySelectorAll('.sat-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        satMode = btn.dataset.mode;
+        document.querySelectorAll('.sat-mode-btn').forEach(b => {
+          b.className = 'sat-mode-btn px-3.5 py-2 rounded-xl border border-slateborder bg-slatecard text-slate-300 text-xs font-mono';
+        });
+        btn.className = 'sat-mode-btn px-3.5 py-2 rounded-xl border border-cyanaccent/50 bg-cyanaccent/15 text-cyanaccent text-xs font-mono';
+        const labels = {
+          ISS: 'NORAD 25544',
+          EOS05: 'ISRO EOS-05 (CONCEPT)',
+          NVS03: 'ISRO NVS-03 (CONCEPT)',
+          MESH: 'LEO GLOBAL MESH'
+        };
+        document.getElementById('radar-sat-label').textContent = labels[satMode];
+        fetchTelemetry();
+      });
+    });
+
+    async function fetchTelemetry() {
+      if (satMode !== 'ISS') {
+        const simMap = {
+          EOS05: { lat: 12.4 + Math.sin(Date.now() / 5000) * 6, lon: 78.2 + Math.cos(Date.now() / 5000) * 4, alt: 35786, vel: 11070, foot: 12800, source: 'ISRO SIM' },
+          NVS03: { lat: 10.1 + Math.cos(Date.now() / 6000) * 8, lon: 83.0 + Math.sin(Date.now() / 6000) * 5, alt: 35786, vel: 11068, foot: 12750, source: 'NAVIC SIM' },
+          MESH: { lat: Math.sin(Date.now() / 3000) * 52, lon: ((Date.now() / 120) % 360) - 180, alt: 550, vel: 27320, foot: 2150, source: 'MESH SIM' }
+        };
+        currentTel = simMap[satMode];
+        updateTelemetryUI();
+        return;
+      }
+
+      try {
+        const res = await fetch('https://api.wheretheiss.at/v1/satellites/25544');
+        if (!res.ok) throw new Error('HTTP error');
+        const data = await res.json();
+        currentTel = {
+          lat: data.latitude,
+          lon: data.longitude,
+          alt: data.altitude,
+          vel: data.velocity,
+          foot: data.footprint,
+          source: 'LIVE API'
+        };
+        document.getElementById('header-status-text').textContent = 'ISS LIVE';
+      } catch (err) {
+        currentTel = {
+          lat: 28.4 * Math.sin(Date.now() / 8000),
+          lon: ((Date.now() / 200) % 360) - 180,
+          alt: 418.2 + Math.sin(Date.now() / 4000) * 1.8,
+          vel: 27585 + Math.cos(Date.now() / 4000) * 12,
+          foot: 4495,
+          source: 'FALLBACK SIM'
+        };
+      }
+      updateTelemetryUI();
+    }
+
+    function updateTelemetryUI() {
+      document.getElementById('tel-lat').textContent = `${currentTel.lat.toFixed(2)}°`;
+      document.getElementById('tel-lon').textContent = `${currentTel.lon.toFixed(2)}°`;
+      document.getElementById('tel-alt').textContent = `${Math.round(currentTel.alt).toLocaleString()} km`;
+      document.getElementById('tel-vel').textContent = `${Math.round(currentTel.vel).toLocaleString()} km/h`;
+      document.getElementById('tel-foot').textContent = `${Math.round(currentTel.foot).toLocaleString()} km`;
+      document.getElementById('tel-source').textContent = currentTel.source;
+    }
+
+    fetchTelemetry();
+    setInterval(fetchTelemetry, 5000);
+
+    // Canvas Sizing
+    function resizeCanvases() {
+      ['radar-canvas', 'signal-canvas', 'world-map-canvas'].forEach(id => {
+        const c = document.getElementById(id);
+        if (!c) return;
+        const rect = c.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          c.width = rect.width;
+          c.height = rect.height;
+        }
+      });
+    }
+
+    // Radar & Waveform Animation Loop
+    function animateTelemetry() {
+      // Radar
+      const rc = document.getElementById('radar-canvas');
+      if (rc && rc.width > 0) {
+        const ctx = rc.getContext('2d');
+        const w = rc.width, h = rc.height;
+        const cx = w / 2, cy = h / 2, r = Math.min(w, h) * 0.4;
+        ctx.clearRect(0, 0, w, h);
+
+        // Rings
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+        ctx.lineWidth = 1;
+        [0.33, 0.66, 1].forEach(f => {
+          ctx.beginPath();
+          ctx.arc(cx, cy, r * f, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+        // Crosshairs
+        ctx.beginPath();
+        ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy);
+        ctx.moveTo(cx, cy - r); ctx.lineTo(cx, cy + r);
+        ctx.stroke();
+
+        // Sweep
+        radarAngle += 0.025;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, radarAngle - 0.55, radarAngle);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+        ctx.fill();
+
+        // Satellite blip
+        const bx = cx + Math.cos(radarAngle * 0.6) * (r * 0.62);
+        const by = cy + Math.sin(radarAngle * 0.6) * (r * 0.62);
+        ctx.beginPath();
+        ctx.arc(bx, by, 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#10b981';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(bx, by, 10, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.45)';
+        ctx.stroke();
+      }
+
+      // Waveform
+      const sc = document.getElementById('signal-canvas');
+      if (sc && sc.width > 0) {
+        const ctx = sc.getContext('2d');
+        const w = sc.width, h = sc.height;
+        ctx.clearRect(0, 0, w, h);
+        wavePhase += 0.08;
+
+        const waves = [
+          { color: '#38bdf8', amp: h * 0.18, freq: 0.028, speed: 1 },
+          { color: '#10b981', amp: h * 0.12, freq: 0.045, speed: 1.4 },
+          { color: '#a78bfa', amp: h * 0.09, freq: 0.06, speed: 0.8 }
+        ];
+        waves.forEach(wv => {
+          ctx.beginPath();
+          ctx.strokeStyle = wv.color;
+          ctx.lineWidth = 2;
+          for (let x = 0; x < w; x += 2) {
+            const y = h / 2 + Math.sin(x * wv.freq + wavePhase * wv.speed) * wv.amp * Math.sin(x / w * Math.PI);
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        });
+      }
+
+      requestAnimationFrame(animateTelemetry);
+    }
+
+    // ---------- 4. GLOBAL UNIVERSITIES & ORGANIZATIONS NETWORK ----------
+    const partners = [
+      { name: "ISRO (RESPOND Basket 2026)", region: "India/ISRO", city: "Bengaluru, IN", focus: "Space Science & EO", x: 0.69, y: 0.56, status: "Conceptual Link" },
+      { name: "Kerala Sahitya Akademi", region: "India/ISRO", city: "Thrissur, IN", focus: "Literature & Culture", x: 0.68, y: 0.59, status: "Regional Node" },
+      { name: "University of Cambridge", region: "Europe", city: "Cambridge, UK", focus: "Cognitive & Literary Studies", x: 0.48, y: 0.27, status: "Academic Node" },
+      { name: "University of Oxford", region: "Europe", city: "Oxford, UK", focus: "Linguistics & Hermeneutics", x: 0.47, y: 0.28, status: "Academic Node" },
+      { name: "University of Valencia", region: "Europe", city: "Valencia, ES", focus: "Remote Sensing & EO", x: 0.48, y: 0.36, status: "Research Node" },
+      { name: "Max Planck Inst. for Biogeochemistry", region: "Europe", city: "Jena, DE", focus: "Earth Systems", x: 0.52, y: 0.28, status: "Research Node" },
+      { name: "German Aerospace Center (DLR)", region: "Europe", city: "Cologne, DE", focus: "Aerospace & Telemetry", x: 0.51, y: 0.29, status: "Signal Node" },
+      { name: "MIT", region: "North America", city: "Cambridge, USA", focus: "AI & Quantum NLP", x: 0.26, y: 0.34, status: "Research Node" },
+      { name: "Stanford University", region: "North America", city: "Stanford, USA", focus: "Cognitive Neuroscience", x: 0.14, y: 0.37, status: "Academic Node" },
+      { name: "University of Maryland", region: "North America", city: "College Park, USA", focus: "Geospatial & Earth Science", x: 0.24, y: 0.36, status: "Research Node" },
+      { name: "Open Geospatial Consortium (OGC)", region: "Asia-Pacific", city: "Global / AP Hub", focus: "Geospatial Standards", x: 0.80, y: 0.62, status: "Standards Link" }
+    ];
+
+    const hqNode = { name: "VGRLN HQ — Melila", x: 0.685, y: 0.605 };
+
+    function drawWorldMap() {
+      const mc = document.getElementById('world-map-canvas');
+      if (!mc || mc.width === 0) return;
+      const ctx = mc.getContext('2d');
+      const w = mc.width, h = mc.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Subtle latitude/longitude grid
+      ctx.strokeStyle = 'rgba(30, 41, 59, 0.55)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i < 6; i++) {
+        ctx.beginPath(); ctx.moveTo(0, (h / 6) * i); ctx.lineTo(w, (h / 6) * i); ctx.stroke();
+      }
+      for (let i = 1; i < 10; i++) {
+        ctx.beginPath(); ctx.moveTo((w / 10) * i, 0); ctx.lineTo((w / 10) * i, h); ctx.stroke();
+      }
+
+      const hx = hqNode.x * w, hy = hqNode.y * h;
+
+      // Connection arcs from Melila HQ
+      partners.forEach(p => {
+        const px = p.x * w, py = p.y * h;
+        const cx = (hx + px) / 2;
+        const cy = Math.min(hy, py) - 35;
+        ctx.beginPath();
+        ctx.moveTo(hx, hy);
+        ctx.quadraticCurveTo(cx, cy, px, py);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // Partner node
+        ctx.beginPath();
+        ctx.arc(px, py, 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(px, py, 9, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.stroke();
+      });
+
+      // HQ Node
+      ctx.beginPath();
+      ctx.arc(hx, hy, 7, 0, Math.PI * 2);
+      ctx.fillStyle = '#10b981';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(hx, hy, 13, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.5)';
+      ctx.stroke();
+      ctx.fillStyle = '#10b981';
+      ctx.font = 'bold 11px JetBrains Mono';
+      ctx.fillText('MELILA HQ', hx - 32, hy + 24);
+    }
+
+    document.getElementById('world-map-canvas').addEventListener('click', e => {
+      const mc = e.target;
+      const rect = mc.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      let hit = null;
+      partners.forEach(p => {
+        const dist = Math.hypot(p.x * mc.width - mx, p.y * mc.height - my);
+        if (dist < 18) hit = p;
+      });
+      if (hit) {
+        document.getElementById('node-info-banner').classList.remove('hidden');
+        document.getElementById('node-info-name').textContent = hit.name;
+        document.getElementById('node-info-meta').textContent = `${hit.city} • ${hit.focus}`;
+        document.getElementById('node-info-badge').textContent = hit.status;
+      }
+    });
+
+    let activeRegion = 'All';
+    function renderNetworkGrid() {
+      const query = document.getElementById('network-search').value.toLowerCase();
+      const filtered = partners.filter(p => {
+        const regionMatch = activeRegion === 'All' || p.region === activeRegion;
+        const textMatch = `${p.name} ${p.city} ${p.focus}`.toLowerCase().includes(query);
+        return regionMatch && textMatch;
+      });
+      document.getElementById('network-grid').innerHTML = filtered.map(p => `
+        <div class="glass-card p-4 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <h4 class="text-sm font-bold text-white leading-snug">${p.name}</h4>
+            <span class="px-2 py-0.5 rounded-full bg-slate-800 text-[10px] font-mono text-cyanaccent shrink-0">${p.region}</span>
+          </div>
+          <div class="text-xs text-slate-400 font-mono">${p.city}</div>
+          <div class="text-xs text-emeraldaccent">${p.focus}</div>
+        </div>
+      `).join('') || `<div class="text-xs text-slate-500 font-mono col-span-full py-6 text-center">No matching institutions found.</div>`;
+    }
+    renderNetworkGrid();
+
+    document.getElementById('network-search').addEventListener('input', renderNetworkGrid);
+    document.querySelectorAll('.region-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeRegion = btn.dataset.region;
+        document.querySelectorAll('.region-btn').forEach(b => {
+          b.className = 'region-btn px-3 py-1.5 rounded-lg bg-slatecard border border-slateborder text-slate-300 text-xs font-mono';
+        });
+        btn.className = 'region-btn active px-3 py-1.5 rounded-lg bg-cyanaccent/15 border border-cyanaccent/40 text-cyanaccent text-xs font-mono';
+        renderNetworkGrid();
+      });
+    });
+
+    // ---------- 5. INSTAGRAM REELS REVENUE STUDIO ----------
+    const reelTemplates = {
+      english: {
+        hook: "Stop saying 'very clear' in your academic paper — say THIS instead.",
+        body: "Replace vague modifiers with precision lexicon like 'perspicuous' or 'unambiguous'. British Council C1 examiners look for epistemic granularity, not longer sentences.",
+        cta: "Comment 'LEXICON' for my 30-day Academic English PDF or DM to book 1-on-1 coaching.",
+        tags: "#AcademicEnglish #TEFL #IELTS #BritishCouncil #EnglishFluency #VGRLN"
+      },
+      research: {
+        hook: "Why 70% of research papers get desk-rejected in the first 3 minutes.",
+        body: "It's rarely your data — it's your literature synthesis and formatting discipline. Align your thesis statement directly with journal scope using clean APA, MLA, or LaTeX structure.",
+        cta: "Need help editing or commissioning an empirical paper? Tap the link in bio to hire VGRLN.",
+        tags: "#AcademicResearch #PhDLife #ResearchPaper #LiteratureReview #Scholar #VGRLN"
+      },
+      poetry: {
+        hook: "When a single line of poetry compresses a century of human resilience.",
+        body: "Hermeneutic compression teaches us that meaning lives in the pause between words. Read it twice — notice the cadence, the breath, the silence.",
+        cta: "Save this reel for your next writing session & follow for daily poetic research notes.",
+        tags: "#PoetryReels #Hermeneutics #WorldLiterature #ShijoGeorge #KeralaWriters #VGRLN"
+      }
+    };
+
+    document.getElementById('generate-reel-btn').addEventListener('click', () => {
+      const niche = document.getElementById('reel-niche').value;
+      const tone = document.getElementById('reel-tone').value;
+      const dur = document.getElementById('reel-duration').value;
+      const tpl = reelTemplates[niche];
+      const out = `[REEL BLUEPRINT • ${dur} • TONE: ${tone.toUpperCase()}]\n\n` +
+        `0–3s [HOOK]:\n"${tpl.hook}"\n\n` +
+        `3–${dur === '30s' ? '22s' : '48s'} [VALUE BODY]:\n${tpl.body}\n\n` +
+        `${dur === '30s' ? '22–30s' : '48–60s'} [CTA]:\n${tpl.cta}\n\n` +
+        `HASHTAGS:\n${tpl.tags}`;
+      document.getElementById('reel-output').textContent = out;
+      showToast('Reel script generated!', 'success');
+    });
+
+    document.getElementById('copy-reel-btn').addEventListener('click', () => {
+      const text = document.getElementById('reel-output').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('Script copied to clipboard!', 'success');
+    });
+
+    // Reels Queue LocalStorage
+    const REELS_KEY = 'vgrln_reels_queue';
+    function loadReelsQueue() {
+      const q = JSON.parse(localStorage.getItem(REELS_KEY) || '[]');
+      const el = document.getElementById('reels-queue-list');
+      if (q.length === 0) {
+        el.innerHTML = `<div class="col-span-full text-xs text-slate-500 font-mono text-center py-6 border border-dashed border-slateborder rounded-xl">No saved scripts in queue yet.</div>`;
+        return;
+      }
+      el.innerHTML = q.map(item => `
+        <div class="p-3.5 rounded-xl bg-obsidian border border-slateborder space-y-1.5">
+          <div class="flex justify-between text-[11px] font-mono text-violetaccent">
+            <span>${item.niche.toUpperCase()}</span>
+            <span class="text-slate-500">${item.dur}</span>
+          </div>
+          <div class="text-xs text-slate-200 line-clamp-3">${item.preview}</div>
+        </div>
+      `).join('');
+    }
+    loadReelsQueue();
+
+    document.getElementById('save-reel-btn').addEventListener('click', () => {
+      const preview = document.getElementById('reel-output').textContent;
+      const q = JSON.parse(localStorage.getItem(REELS_KEY) || '[]');
+      q.unshift({
+        niche: document.getElementById('reel-niche').value,
+        dur: document.getElementById('reel-duration').value,
+        preview: preview.slice(0, 140)
+      });
+      localStorage.setItem(REELS_KEY, JSON.stringify(q));
+      loadReelsQueue();
+      showToast('Saved to Reels Queue!', 'success');
+    });
+
+    document.getElementById('clear-reels-btn').addEventListener('click', () => {
+      localStorage.removeItem(REELS_KEY);
+      loadReelsQueue();
+      showToast('Reels queue cleared.', 'warn');
+    });
+
+    // Revenue Projector
+    function updateRevenue() {
+      const reels = parseInt(document.getElementById('slide-reels').value, 10);
+      const views = parseInt(document.getElementById('slide-views').value, 10);
+      const conv = parseFloat(document.getElementById('slide-conv').value);
+      const ticket = parseInt(document.getElementById('slide-ticket').value, 10);
+
+      document.getElementById('val-reels').textContent = reels;
+      document.getElementById('val-views').textContent = views.toLocaleString();
+      document.getElementById('val-conv').textContent = `${conv.toFixed(2)}%`;
+      document.getElementById('val-ticket').textContent = `₹${ticket.toLocaleString('en-IN')}`;
+
+      const totalViews = reels * views;
+      const bonus = Math.round((totalViews / 1000) * 30);
+      const clients = Math.round(totalViews * (conv / 100));
+      const service = clients * ticket;
+      const total = bonus + service;
+      const usd = Math.round(total / 84);
+
+      document.getElementById('rev-bonus').textContent = `₹${bonus.toLocaleString('en-IN')}`;
+      document.getElementById('rev-service').textContent = `₹${service.toLocaleString('en-IN')} (${clients} clients)`;
+      document.getElementById('rev-total-inr').textContent = `₹${total.toLocaleString('en-IN')}`;
+      document.getElementById('rev-total-usd').textContent = `(~$${usd.toLocaleString()} USD)`;
+    }
+
+    ['slide-reels', 'slide-views', 'slide-conv', 'slide-ticket'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateRevenue);
+    });
+    updateRevenue();
+
+    // ---------- Window Load & Resize ----------
+    window.addEventListener('resize', () => {
+      resizeCanvases();
+      drawWorldMap();
+    });
+
+    window.onload = () => {
+      resizeCanvases();
+      drawWorldMap();
+      animateTelemetry();
+    };
+  </script>
+</body>
+</html>
